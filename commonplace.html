@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Commonplace — A Reading &amp; Idea Log</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f4ede0;
+    --paper-deep: #ebe2d0;
+    --ink: #1f1a14;
+    --ink-soft: #4a4036;
+    --rule: #c9bfa9;
+    --oxblood: #7a1e22;
+    --moss: #4a5d3a;
+    --gold: #a37e2c;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'EB Garamond', Georgia, serif;
+    font-size: 18px;
+    line-height: 1.6;
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse at top left, rgba(122, 30, 34, 0.04), transparent 50%),
+      radial-gradient(ellipse at bottom right, rgba(74, 93, 58, 0.04), transparent 50%);
+  }
+  .container { max-width: 880px; margin: 0 auto; padding: 60px 32px 120px; }
+  header {
+    text-align: center;
+    padding-bottom: 40px;
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: 48px;
+  }
+  .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 16px;
+  }
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 800;
+    font-size: clamp(48px, 8vw, 84px);
+    line-height: 1;
+    margin: 0 0 8px;
+    letter-spacing: -0.03em;
+  }
+  h1 em { font-style: italic; font-weight: 400; color: var(--oxblood); }
+  .tagline { font-style: italic; color: var(--ink-soft); font-size: 19px; margin-top: 8px; }
+
+  /* Entry form */
+  .entry-form {
+    background: var(--paper-deep);
+    border: 1px solid var(--rule);
+    padding: 28px 32px;
+    margin-bottom: 48px;
+    position: relative;
+  }
+  .entry-form::before {
+    content: 'New Entry';
+    position: absolute;
+    top: -10px; left: 24px;
+    background: var(--paper);
+    padding: 0 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--oxblood);
+  }
+  .field { margin-bottom: 16px; }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  label {
+    display: block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 6px;
+  }
+  input, select, textarea {
+    width: 100%;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    padding: 10px 12px;
+    font-family: 'EB Garamond', serif;
+    font-size: 17px;
+    color: var(--ink);
+    border-radius: 0;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--oxblood);
+    box-shadow: 0 0 0 3px rgba(122, 30, 34, 0.08);
+  }
+  textarea { min-height: 70px; resize: vertical; font-family: 'EB Garamond', serif; }
+  button.add-btn {
+    margin-top: 8px;
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    padding: 12px 28px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  button.add-btn:hover { background: var(--oxblood); }
+
+  /* Toolbar */
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: 16px; align-items: center;
+    margin-bottom: 24px; padding-bottom: 16px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .filter-group { display: flex; gap: 4px; flex-wrap: wrap; }
+  .filter-btn {
+    background: transparent;
+    border: 1px solid var(--rule);
+    padding: 6px 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .filter-btn:hover { color: var(--ink); border-color: var(--ink-soft); }
+  .filter-btn.active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .search-box {
+    flex: 1; min-width: 200px;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--rule);
+    padding: 6px 0;
+    font-family: 'EB Garamond', serif;
+    font-style: italic;
+    font-size: 16px;
+  }
+  .search-box:focus { outline: none; border-bottom-color: var(--ink); }
+  .count {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--ink-soft);
+  }
+
+  /* Entries */
+  .entries { list-style: none; padding: 0; margin: 0; }
+  .entry { padding: 24px 0; border-bottom: 1px solid var(--rule); position: relative; }
+  .entry-header {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    gap: 16px; margin-bottom: 8px;
+  }
+  .entry-title {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 24px;
+    line-height: 1.2;
+    margin: 0;
+    flex: 1;
+  }
+  .entry-title a {
+    color: var(--ink);
+    text-decoration: none;
+    border-bottom: 1px dotted var(--rule);
+  }
+  .entry-title a:hover { color: var(--oxblood); border-bottom-color: var(--oxblood); }
+  .entry-meta {
+    display: flex; gap: 12px; align-items: center; margin-bottom: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--ink-soft);
+  }
+  .status {
+    display: inline-block;
+    padding: 3px 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    font-size: 10px;
+    border: 1px solid;
+    cursor: pointer;
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .status[data-status="to-read"] { color: var(--gold); border-color: var(--gold); }
+  .status[data-status="reading"] { color: var(--moss); border-color: var(--moss); }
+  .status[data-status="done"] {
+    color: var(--ink-soft);
+    border-color: var(--ink-soft);
+    background: var(--paper-deep);
+  }
+  .status:hover { transform: translateY(-1px); }
+  .type-tag { font-style: italic; text-transform: lowercase; letter-spacing: 0.05em; }
+  .entry-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--oxblood);
+    letter-spacing: 0.05em;
+  }
+  .tag::before { content: '#'; opacity: 0.6; }
+  .entry-notes {
+    margin-top: 12px;
+    color: var(--ink-soft);
+    font-style: italic;
+    line-height: 1.5;
+  }
+  .delete-btn {
+    background: transparent;
+    border: none;
+    color: var(--rule);
+    cursor: pointer;
+    font-size: 18px;
+    padding: 4px 8px;
+    transition: color 0.15s;
+    line-height: 1;
+  }
+  .delete-btn:hover { color: var(--oxblood); }
+
+  /* Empty state */
+  .empty { text-align: center; padding: 80px 20px; color: var(--ink-soft); font-style: italic; }
+  .empty::before {
+    content: '✦';
+    display: block;
+    font-size: 32px;
+    margin-bottom: 16px;
+    color: var(--rule);
+  }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    margin-top: 80px;
+    padding-top: 24px;
+    border-top: 1px solid var(--rule);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+  }
+  footer a { color: var(--oxblood); text-decoration: none; cursor: pointer; }
+
+  @media (max-width: 600px) {
+    .field-row { grid-template-columns: 1fr; }
+    .container { padding: 40px 20px 80px; }
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="eyebrow">A Personal Commonplace</div>
+      <h1>Reading <em>&amp;</em> Ideas</h1>
+      <div class="tagline">A quiet shelf for things worth keeping.</div>
+    </header>
+
+    <form class="entry-form" id="entryForm">
+      <div class="field">
+        <label for="title">Title</label>
+        <input type="text" id="title" placeholder="The article, book, or thought..." required>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="url">Link (optional)</label>
+          <input type="url" id="url" placeholder="https://...">
+        </div>
+        <div class="field">
+          <label for="type">Type</label>
+          <select id="type">
+            <option value="article">Article</option>
+            <option value="book">Book</option>
+            <option value="paper">Paper</option>
+            <option value="podcast">Podcast</option>
+            <option value="idea">Idea</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="status">Status</label>
+          <select id="status">
+            <option value="to-read">To Read</option>
+            <option value="reading">Reading</option>
+            <option value="done">Done</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="tags">Tags (comma-separated)</label>
+          <input type="text" id="tags" placeholder="energy, valuation, history">
+        </div>
+      </div>
+      <div class="field">
+        <label for="notes">Notes</label>
+        <textarea id="notes" placeholder="A line or two on why this caught your eye..."></textarea>
+      </div>
+      <button type="submit" class="add-btn">Save Entry</button>
+    </form>
+
+    <div class="toolbar">
+      <div class="filter-group" id="filters">
+        <button class="filter-btn active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="to-read">To Read</button>
+        <button class="filter-btn" data-filter="reading">Reading</button>
+        <button class="filter-btn" data-filter="done">Done</button>
+      </div>
+      <input type="search" class="search-box" id="search" placeholder="Search title or notes...">
+      <div class="count" id="count">0 entries</div>
+    </div>
+
+    <ul class="entries" id="entries"></ul>
+
+    <footer>
+      <span id="totalCount">0</span> total &middot;
+      <a id="exportBtn">export</a> &middot;
+      <a id="clearBtn">clear all</a>
+    </footer>
+  </div>
+
+<script>
+  // ============================================================
+  // Reading & Idea Log — your first app, line by line.
+  // Everything lives in the browser's localStorage. No server.
+  // ============================================================
+
+  const STORAGE_KEY = 'commonplace_entries';
+
+  // App state
+  let entries = loadEntries();
+  let activeFilter = 'all';
+  let searchTerm = '';
+
+  // ---- Storage helpers ----
+  function loadEntries() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch (e) {
+      console.error('Failed to load entries:', e);
+      return [];
+    }
+  }
+
+  function saveEntries() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+  }
+
+  // ---- Status cycling (click the badge to advance) ----
+  const STATUS_ORDER = ['to-read', 'reading', 'done'];
+  function nextStatus(current) {
+    const i = STATUS_ORDER.indexOf(current);
+    return STATUS_ORDER[(i + 1) % STATUS_ORDER.length];
+  }
+
+  // ---- Render the entire list ----
+  function render() {
+    const list = document.getElementById('entries');
+    const filtered = entries.filter(e => {
+      if (activeFilter !== 'all' && e.status !== activeFilter) return false;
+      if (searchTerm) {
+        const hay = (e.title + ' ' + (e.notes || '') + ' ' + (e.tags || []).join(' ')).toLowerCase();
+        if (!hay.includes(searchTerm.toLowerCase())) return false;
+      }
+      return true;
+    });
+
+    document.getElementById('count').textContent =
+      filtered.length === entries.length
+        ? entries.length + ' ' + (entries.length === 1 ? 'entry' : 'entries')
+        : filtered.length + ' of ' + entries.length;
+    document.getElementById('totalCount').textContent = entries.length;
+
+    if (filtered.length === 0) {
+      list.innerHTML = '<li class="empty">' + (
+        entries.length === 0
+          ? 'Nothing here yet — your first entry awaits.'
+          : 'No entries match.'
+      ) + '</li>';
+      return;
+    }
+
+    list.innerHTML = filtered.map(entry => `
+      <li class="entry" data-id="${entry.id}">
+        <div class="entry-header">
+          <h3 class="entry-title">
+            ${entry.url
+              ? `<a href="${escapeAttr(entry.url)}" target="_blank" rel="noopener">${escapeHtml(entry.title)}</a>`
+              : escapeHtml(entry.title)}
+          </h3>
+          <button class="delete-btn" data-action="delete" data-id="${entry.id}" title="Delete">×</button>
+        </div>
+        <div class="entry-meta">
+          <span class="status" data-status="${entry.status}" data-action="cycle" data-id="${entry.id}" title="Click to change status">
+            ${entry.status.replace('-', ' ')}
+          </span>
+          <span class="type-tag">${escapeHtml(entry.type)}</span>
+          <span>${formatDate(entry.created)}</span>
+        </div>
+        ${entry.tags && entry.tags.length
+          ? `<div class="entry-tags">${entry.tags.map(t => `<span class="tag">${escapeHtml(t)}</span>`).join('')}</div>`
+          : ''}
+        ${entry.notes ? `<div class="entry-notes">${escapeHtml(entry.notes)}</div>` : ''}
+      </li>
+    `).join('');
+  }
+
+  // ---- Helpers ----
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = String(str);
+    return div.innerHTML;
+  }
+  function escapeAttr(str) {
+    return String(str).replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  }
+  function formatDate(iso) {
+    const d = new Date(iso);
+    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  }
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+  // ---- Form submit: add new entry ----
+  document.getElementById('entryForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const title = document.getElementById('title').value.trim();
+    if (!title) return;
+    const entry = {
+      id: uid(),
+      title,
+      url: document.getElementById('url').value.trim(),
+      type: document.getElementById('type').value,
+      status: document.getElementById('status').value,
+      tags: document.getElementById('tags').value
+        .split(',').map(t => t.trim()).filter(Boolean),
+      notes: document.getElementById('notes').value.trim(),
+      created: new Date().toISOString()
+    };
+    entries.unshift(entry);
+    saveEntries();
+    e.target.reset();
+    render();
+  });
+
+  // ---- Filter buttons ----
+  document.getElementById('filters').addEventListener('click', e => {
+    if (!e.target.classList.contains('filter-btn')) return;
+    activeFilter = e.target.dataset.filter;
+    document.querySelectorAll('.filter-btn').forEach(b =>
+      b.classList.toggle('active', b === e.target));
+    render();
+  });
+
+  // ---- Search ----
+  document.getElementById('search').addEventListener('input', e => {
+    searchTerm = e.target.value;
+    render();
+  });
+
+  // ---- Click handlers on the list (delegated) ----
+  document.getElementById('entries').addEventListener('click', e => {
+    const action = e.target.dataset.action;
+    const id = e.target.dataset.id;
+    if (!action || !id) return;
+    const idx = entries.findIndex(x => x.id === id);
+    if (idx === -1) return;
+    if (action === 'delete') {
+      if (confirm('Delete this entry?')) {
+        entries.splice(idx, 1);
+        saveEntries();
+        render();
+      }
+    } else if (action === 'cycle') {
+      entries[idx].status = nextStatus(entries[idx].status);
+      saveEntries();
+      render();
+    }
+  });
+
+  // ---- Export & clear ----
+  document.getElementById('exportBtn').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(entries, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'commonplace-' + new Date().toISOString().slice(0, 10) + '.json';
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  document.getElementById('clearBtn').addEventListener('click', () => {
+    if (confirm('Delete ALL entries? This cannot be undone.')) {
+      entries = [];
+      saveEntries();
+      render();
+    }
+  });
+
+  // ---- Seed with two example entries on first load ----
+  if (entries.length === 0) {
+    entries = [
+      {
+        id: uid(),
+        title: 'On Rare Earths and Reshoring',
+        url: '',
+        type: 'article',
+        status: 'to-read',
+        tags: ['energy', 'geopolitics'],
+        notes: 'For the OFS supply-chain thesis. Skim for strategic mineral angles.',
+        created: new Date(Date.now() - 86400000).toISOString()
+      },
+      {
+        id: uid(),
+        title: "The Innovator's Dilemma",
+        url: '',
+        type: 'book',
+        status: 'reading',
+        tags: ['strategy', 'classics'],
+        notes: 'Re-reading Ch. 4 — the disruptive vs. sustaining innovation framework.',
+        created: new Date(Date.now() - 3 * 86400000).toISOString()
+      }
+    ];
+    saveEntries();
+  }
+
+  render();
+</script>
+</body>
+</html>
